@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hovedbanegård — S-tog spillet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🚆 Hovedbanegård</h1>
+  <p class="regler">
+    Skiftes til at nævne en S-togsstation — klik på kortet eller skriv navnet.
+    Først til <strong>Hovedbanegård</strong> vinder. En station uden for S-togsnettet = tabt.
+  </p>
+
+  <div class="controls">
+    <label>Sværhedsgrad (0–100):
+      <input id="difficulty" type="number" min="0" max="100" value="50">
+    </label>
+    <button id="startBtn">Start nyt spil</button>
+    <span class="hint">Computeren siger Hovedbanegård med sværhedsgrad% chance.<br>
+    Ved grad &lt; 20: (20 − grad)% chance for at computeren siger en ugyldig station og taber.</span>
+  </div>
+
+  <div class="game">
+    <div id="map" class="map"></div>
+    <div class="side">
+      <div id="status" class="status">Start et spil for at begynde.</div>
+      <div class="move-row">
+        <input id="stationInput" type="text" placeholder="Skriv en S-togsstation…" autocomplete="off">
+        <button id="moveBtn">Säg</button>
+      </div>
+      <ul id="log" class="log"></ul>
+    </div>
+  </div>
+
+  <script src="stations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
