@@ -16,7 +16,7 @@
   function buildMap() {
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 920 790");
+    svg.setAttribute("viewBox", "0 0 860 1060");
 
     for (const line of D.lines) {
       const pts = line.stops.map(id => `${byId[id].x},${byId[id].y}`).join(" ");
