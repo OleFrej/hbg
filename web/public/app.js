@@ -16,12 +16,21 @@
   let overlay = null;
 
   async function buildMap() {
-    const res = await fetch("map.svg");
-    let svgText = await res.text();
-    svgText = svgText.replace(/<\?xml[\s\S]*?\?>/, "").replace(/<!DOCTYPE[\s\S]*?>/, "");
-    mapEl.innerHTML = svgText;
+    try {
+      const res = await fetch("map.svg");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      let svgText = await res.text();
+      if (!svgText.includes("<svg")) throw new Error("map.svg indeholder ikke et svg-element");
+      svgText = svgText.replace(/<\?xml[\s\S]*?\?>/, "").replace(/<!DOCTYPE[\s\S]*?>/, "");
+      mapEl.innerHTML = svgText;
+    } catch (e) {
+      mapEl.innerHTML = `<p style="padding:12px;color:#e2001a">Kunne ikke loade map.svg (${e.message}). Tjek at serveren kører og at filen findes.</p>`;
+      console.error(e);
+      return;
+    }
     const svg = mapEl.querySelector("svg");
     svg.setAttribute("viewBox", "0 0 595.279 692.705");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     svg.style.width = "100%";
     svg.style.height = "auto";
 
