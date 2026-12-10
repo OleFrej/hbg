@@ -1,5 +1,5 @@
 {
-  "name": "hovedbanegård-web",
+  "name": "hovedbanegard-web",
   "version": "1.0.0",
   "private": true,
   "description": "Hovedbanegård som Node.js webapp med S-tog kort",

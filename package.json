@@ -1,5 +1,5 @@
 {
-  "name": "hovedbanegård",
+  "name": "hovedbanegard",
   "version": "1.0.0",
   "private": true,
   "description": "S-tog spillet Hovedbanegård — Python CLI + Node.js webapp",
