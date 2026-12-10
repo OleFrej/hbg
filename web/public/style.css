@@ -36,9 +36,9 @@ button { padding: 6px 14px; cursor: pointer; }
 .log .good { color: #00a94f; font-weight: 600; }
 
 .station { cursor: pointer; }
-.station circle { fill: #fff; stroke: #333; stroke-width: 1.5; }
+.station circle { fill: rgba(255,255,255,0.9); stroke: #333; stroke-width: 1.2; }
 .station:hover circle { fill: #ffe9a8; }
-.station text { font-size: 9px; fill: #333; pointer-events: none; }
+.station text { font-size: 8px; fill: #222; pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,0.85); stroke-width: 2.5; }
 .station.last-player circle { fill: #0065bd; stroke: #003d75; stroke-width: 3; }
 .station.last-player text { fill: #003d75; font-weight: 700; }
 .station.last-computer circle { fill: #f7a600; stroke: #a86e00; stroke-width: 3; }

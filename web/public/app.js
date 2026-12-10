@@ -1,9 +1,11 @@
-/* Frontend: tegner S-tog kortet og håndterer spillet mod serverens API. */
+/* Frontend: viser det officielle S-tog kort (map.svg) og lægger klikbare
+   stationer ovenpå. Spillet kører mod serverens API. */
 (function () {
   const D = window.S_TOG_DATA;
   const byId = {};
   D.stations.forEach(s => (byId[s.id] = s));
 
+  const NS = "http://www.w3.org/2000/svg";
   const mapEl = document.getElementById("map");
   const statusEl = document.getElementById("status");
   const logEl = document.getElementById("log");
@@ -11,35 +13,31 @@
   const diffEl = document.getElementById("difficulty");
 
   let state = null;
+  let overlay = null;
 
-  // --- Byg SVG-kortet ---
-  function buildMap() {
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "40 0 900 1210");
+  async function buildMap() {
+    const res = await fetch("map.svg");
+    let svgText = await res.text();
+    svgText = svgText.replace(/<\?xml[\s\S]*?\?>/, "").replace(/<!DOCTYPE[\s\S]*?>/, "");
+    mapEl.innerHTML = svgText;
+    const svg = mapEl.querySelector("svg");
+    svg.setAttribute("viewBox", "0 0 595.279 692.705");
+    svg.style.width = "100%";
+    svg.style.height = "auto";
 
-    for (const line of D.lines) {
-      const pts = line.stops.map(id => `${byId[id].x},${byId[id].y}`).join(" ");
-      const poly = document.createElementNS(NS, "polyline");
-      poly.setAttribute("points", pts);
-      poly.setAttribute("fill", "none");
-      poly.setAttribute("stroke", line.color);
-      poly.setAttribute("stroke-width", 4);
-      poly.setAttribute("stroke-linejoin", "round");
-      poly.setAttribute("opacity", 0.85);
-      svg.appendChild(poly);
-    }
-
+    // Overlay-lag med klikbare stationer
+    overlay = document.createElementNS(NS, "g");
+    overlay.setAttribute("id", "overlay");
     for (const s of D.stations) {
       const g = document.createElementNS(NS, "g");
       g.setAttribute("class", "station" + (s.star ? " hoved" : ""));
       g.dataset.id = s.id;
       const c = document.createElementNS(NS, "circle");
       c.setAttribute("cx", s.x); c.setAttribute("cy", s.y);
-      c.setAttribute("r", s.star ? 10 : 6);
+      c.setAttribute("r", s.star ? 7 : 4.5);
       g.appendChild(c);
       const t = document.createElementNS(NS, "text");
-      t.setAttribute("x", s.x + 9); t.setAttribute("y", s.y + 3);
+      t.setAttribute("x", s.x + 6); t.setAttribute("y", s.y + 3);
       t.textContent = s.name;
       g.appendChild(t);
       const title = document.createElementNS(NS, "title");
@@ -49,14 +47,14 @@
         inputEl.value = s.name;
         sendMove(s.name);
       });
-      svg.appendChild(g);
+      overlay.appendChild(g);
     }
-    mapEl.appendChild(svg);
+    svg.appendChild(overlay);
   }
 
-  // --- Fremhæv valgte stationer på kortet ---
   function highlight() {
-    document.querySelectorAll(".station").forEach(g => {
+    if (!overlay) return;
+    overlay.querySelectorAll(".station").forEach(g => {
       g.classList.remove("last-player", "last-computer", "win-glow");
     });
     if (!state) return;
@@ -64,7 +62,7 @@
       if (!navn) return;
       const id = Object.keys(byId).find(k => byId[k].name === navn);
       if (id) {
-        const g = mapEl.querySelector(`[data-id="${CSS.escape(id)}"]`);
+        const g = overlay.querySelector(`[data-id="${CSS.escape(id)}"]`);
         if (g) { g.classList.add(cls); if (state.over) g.classList.add("win-glow"); }
       }
     };
@@ -85,13 +83,8 @@
     }
     logEl.scrollTop = logEl.scrollHeight;
     if (state.over) {
-      if (state.winner === "player") {
-        statusEl.textContent = "🎉 DU HAR VUNDET!";
-        statusEl.className = "status win";
-      } else {
-        statusEl.textContent = "😞 DU HAR TABT!";
-        statusEl.className = "status lose";
-      }
+      statusEl.textContent = state.winner === "player" ? "🎉 DU HAR VUNDET!" : "😞 DU HAR TABT!";
+      statusEl.className = "status " + (state.winner === "player" ? "win" : "lose");
     } else {
       statusEl.textContent = `Din tur — sværhedsgrad ${state.difficulty}`;
       statusEl.className = "status";
@@ -137,6 +130,5 @@
     if (e.key === "Enter") { const v = inputEl.value.trim(); if (v) { sendMove(v); inputEl.value = ""; } }
   });
 
-  buildMap();
-  render();
+  buildMap().then(render);
 })();
